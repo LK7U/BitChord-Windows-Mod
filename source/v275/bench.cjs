@@ -1,0 +1,6 @@
+const fs=require('fs'),p="sound/smoke/resources/app/assert-render.js";
+fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('const row=panel.shadowRoot',`if(i===1){
+let t=performance.now(),prev=t,dt=[],cost=0;while(prev-t<5200){await new Promise(requestAnimationFrame);let now=performance.now();dt.push(now-prev);prev=now;panel.currentTime=55000+now-t;cost+=performance.now()-now}
+dt.sort((a,b)=>a-b);console.log('CHECK benchmark',dt.length,'frames',Math.round(dt[~~(dt.length*.95)]),'p95 ms',cost/dt.length,'tick ms');}
+const row=panel.shadowRoot`))
+fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('await wait(470);','const st=performance.now();await until(()=>!document.querySelector("am-lyrics[data-full]"),"close",2200);console.log("CHECK close delay",performance.now()-st);await wait(180);').replace("const blur=[...root.querySelectorAll('.lyrics-line')]","const blur=[...root.querySelectorAll('.lyrics-line:not(.far-line):not(.active):not(.lyrics-gap):not(.lyrics-footer)')].filter(x=>{const r=x.getBoundingClientRect(),a=panel.getBoundingClientRect();return r.bottom>a.top&&r.top<a.bottom})"))

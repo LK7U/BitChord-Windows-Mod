@@ -1,0 +1,41 @@
+let bcProfileReady=false,bcParty=null,bcCompleted=false;
+function bcGet(key){try{return localStorage.getItem(key)}catch{return null}}
+function bcSet(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
+function bcBackupName(){
+ try{window.bitchordDesktop?.profile?.save(bcParty.nickname)?.catch(()=>{});}catch{}
+}
+function bcRestoreProfile(){
+ if(bcProfileReady)return;
+ let local=null,backup=null;
+ try{local=JSON.parse(bcGet(sn)||'null')}catch{}
+ if(!local||typeof local!=='object'||Array.isArray(local))local={};
+ try{backup=window.bitchordDesktop?.profile?.read()}catch{}
+ const complete=bcGet('bitchord:onboarded')!==null;
+ const valid=backup?.completed===true&&typeof backup.nickname==='string';
+ const present=typeof local.nickname==='string';
+ const nickname=(present?local.nickname:valid?backup.nickname:"").slice(0,40);
+ bcParty={...local,customServer:typeof local.customServer==='string'?local.customServer:'',nickname};
+ bcCompleted=complete||valid||!!nickname.trim();
+ bcProfileReady=true;
+ if(!bcCompleted)return;
+ if(!present&&valid)bcSet(sn,JSON.stringify(bcParty));
+ if(!complete)bcSet('bitchord:onboarded','1');
+ if(!valid||backup.nickname!==nickname)bcBackupName();
+}
+function ln(){
+ bcRestoreProfile();
+ return {...bcParty};
+}
+function un(change){
+ bcRestoreProfile();
+ const saveName=typeof change?.nickname==='string';
+ bcParty={...bcParty,...change,nickname:saveName?change.nickname.slice(0,40):bcParty.nickname};
+ bcSet(sn,JSON.stringify(bcParty));
+ if(saveName&&bcCompleted)bcBackupName();
+}
+function bcCompleteProfile(){
+ bcRestoreProfile();
+ bcCompleted=true;
+ bcSet('bitchord:onboarded','1');
+ bcBackupName();
+}

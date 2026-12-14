@@ -1,0 +1,6 @@
+ one('e.addEventListener(`seeking`, h),','document.addEventListener("visibilitychange",visible),e.addEventListener(`seeking`, h),');
+ one('e.removeEventListener(`seeking`, h),','document.removeEventListener("visibilitychange",visible),e.removeEventListener(`seeking`, h),');
+ one('e.paused ? p() : m(),','visible(),');
+ one('h = () => {\n          (a++, e.paused && p());','visible=()=>{if(document.hidden||e.paused)p();else m()},h = () => {\n          (a++, e.paused && p());');
+ one('e.addEventListener(`play`, m),','e.addEventListener(`play`,visible),');
+ one('e.removeEventListener(`play`, m));','e.removeEventListener(`play`,visible));');

@@ -1,0 +1,29 @@
+// Desktop transport for PT-BR. This does not accept URLs, headers or cookies from the renderer.
+async function bcTranslatePt(params) {
+  const text=params?.text;
+  if (typeof text !== "string" || !text.trim() || text.length>3600 || text.split("\n").length>10) throw Error("Invalid translation batch");
+  const url=new URL("https://translate.googleapis.com/translate_a/single");
+  url.search=new URLSearchParams({client:"gtx",sl:"auto",tl:"pt-BR",dt:"t",q:text});
+  if(url.href.length>8000) return {status:414};
+  return await new Promise((resolve,reject)=>{
+    const req=require("node:https").get(url,{signal:AbortSignal.timeout(6800),headers:{Accept:"application/json","Accept-Language":"pt-BR,pt;q=0.9"}},res=>{
+      const status=res.statusCode;
+      if(status!==200){res.resume();resolve({status});return}
+      let size=0;
+      const chunks=[];
+      res.on("data",chunk=>{
+        size+=chunk.length;
+        if(size>512*1024){req.destroy(Error("Translation response too large"));return}
+        chunks.push(chunk);
+      });
+      res.on("error",reject);
+      res.on("end",()=>{
+        try {
+          const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          resolve({status,content:[data?.[0]?.map(row=>[row?.[0]]),null,data?.[2]]});
+        }catch{reject(Error("Translation response invalid"))}
+      });
+    });
+    req.on("error",reject);
+  });
+}

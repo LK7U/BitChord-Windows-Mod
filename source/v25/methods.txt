@@ -1,0 +1,46 @@
+bcSetNotice(state){
+ this.bcState=state;
+ this.dispatchEvent(new CustomEvent("bc-lyrics-change"));
+}
+bcReplaceTranslations(map){
+ const old=this.bcTranslations;
+ this.bcTranslations=map;
+ this.toggleAttribute("data-bc-alt",!!map.size);
+ this.requestUpdate("bcTranslations",old);
+}
+bcStopTranslation(){
+ this.bcJob?.abort();this.bcJob=null;
+}
+bcResetAlternates(){
+ this.bcStopTranslation();
+ this.bcReplaceTranslations(new Map());
+ this.bcSetNotice("off");
+}
+toggleTranslation(){return this.bcToggle("translation")}
+toggleRomanization(){return this.bcToggle("romanization")}
+bcToggle(mode){
+ const willShow=mode==="translation"?!this.showTranslation:!this.showRomanization;
+ this.showTranslation=willShow&&mode==="translation";
+ this.showRomanization=willShow&&mode==="romanization";
+ bcLastMode={track:this.bcTrack,mode:willShow?mode:null};
+ this.bcResetAlternates();
+ return this.bcApply();
+}
+async bcApply(){
+ const mode=this.showTranslation?"translation":this.showRomanization?"romanization":null;
+ if(!mode||this.noAutoAlternates)return;
+ this.bcStopTranslation();
+ if(!this.lyrics?.length){this.bcSetNotice(this.isLoading?"loading":"error");return}
+ const job=this.bcJob=new AbortController(),lang=bc25.get(),lines=this.lyrics;
+ const valid=()=>this.bcJob===job&&!job.signal.aborted&&this.isConnected&&lines===this.lyrics&&bc25.get()===lang;
+ this.bcSetNotice("loading");
+ try{
+   const result=await bc25.transform({track:this.bcTrack||"",lines,mode,lang,signal:job.signal,bridge:s()});
+   if(!valid())return;
+   this.bcReplaceTranslations(result.map);
+   this.bcSetNotice(result.state);
+   await this.updateComplete;
+   if(valid()&&!this.isUserScrolling&&this.activeLineIndices?.length)this._handleActiveLineScroll(true);
+ }catch{if(valid())this.bcSetNotice("error")}
+ finally{if(this.bcJob===job)this.bcJob=null}
+}

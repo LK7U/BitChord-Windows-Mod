@@ -1,0 +1,18 @@
+function BcOutput(){
+ const p=Y.useSyncExternalStore(bc27.watch,bc27.get),el=Q.jsx;
+ const id=f(e=>e.nowPlaying?.videoId),current=f(e=>e.queue[e.index]?.track);
+ const original=current?.bcSource?.videoId||id;
+ Y.useEffect(()=>{void bc27.route()},[]);
+ const toggle=(key,label,detail)=>el(O,{icon:Ie,label,detail,checked:!!p[key],keywords:["audio","quality","playback","headphones"],onChange:value=>bc27.set({[key]:value})},key);
+ return Q.jsxs(E,{header:"Audio output & playback",children:[
+ el(M,{icon:Ie,title:"Audio output",keywords:["bluetooth","speakers","headphones","device"],detail:p.status||("Current output · "+p.route+(p.rate?" · "+p.rate/1000+" kHz processing":"")),children:el("select",{"aria-label":"Audio output",value:p.device,onChange:e=>{const device=e.target.value;bc27.set({device,deviceName:p.devices.find(x=>x.id===device)?.name||""})},className:"rounded-[10px] bg-quaternary text-primary type-callout",style:{maxWidth:"44%",padding:7,appearance:"auto",background:"var(--pageBG)"},children:[el("option",{value:"",children:"System default"},"default"),...p.devices.map(x=>el("option",{value:x.id,children:x.name},x.id)),p.device&&!p.devices.some(x=>x.id===p.device)&&el("option",{value:p.device,children:p.deviceName+" (offline)"},"offline")]})}),
+ toggle("spatial","Spatial audio","Widen stereo playback. Start at a low intensity."),
+ p.spatial&&el(M,{icon:Ge,title:"Stereo width",detail:p.width+"%",children:el("input",{type:"range",min:0,max:100,value:p.width,"aria-label":"Stereo width",style:{appearance:"auto",accentColor:"var(--keyColor)",width:"44%"},onChange:e=>bc27.set({width:Number(e.target.value)})})}),
+ p.spatial&&toggle("phones","Headphone mode","Blend a small amount of delayed bass between channels."),
+ toggle("upgrade","Automatic quality upgrade","Check for a higher bitrate during playback when Highest is selected."),
+ toggle("fast","Gapless playback","Prepare the next track early. Crossfade and Automix take priority."),
+ toggle("shuffle","Smart Shuffle","Separate consecutive songs by the same artist when possible."),
+ toggle("music","Prefer music-only versions","Match music videos to the same song and artist on the next play."),
+ original&&el(O,{icon:ge,label:"Keep original for this song",detail:current?.title||"",checked:!!p.original[original],onChange:flag=>bc27.remember(original,flag)})
+ ]})
+}

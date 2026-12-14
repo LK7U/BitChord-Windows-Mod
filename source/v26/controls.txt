@@ -1,0 +1,10 @@
+function BcDisplay(){
+ const state=Y.useSyncExternalStore(bc26.watch,bc26.get),el=Q.jsx;
+ return Q.jsxs(Q.Fragment,{children:[
+ el(j,{icon:ge,title:"Lyric size",keywords:["lyrics","font"],value:state.size,options:[85,100,115,130].map(value=>({value,label:value+"%"})),onChange:size=>bc26.set({size})}),
+ el(j,{icon:Ge,title:"Lyric motion",keywords:["lyrics","animation"],value:state.motion,options:[{value:"instant",label:"Minimal"},{value:"uniform",label:"Smooth"},{value:"staggered",label:"Full"}],onChange:motion=>bc26.set({motion})}),
+ el(O,{icon:ge,label:"Blur inactive lyrics",checked:state.blur,onChange:blur=>bc26.set({blur})}),
+ el(O,{icon:ge,label:"Hide played lines",keywords:["lyrics"],checked:state.hide,onChange:hide=>bc26.set({hide})}),
+ el(M,{icon:g,title:"Lyric search history",detail:"Search up to 100 recently opened songs by three or more words. Stored on this device.",keywords:["lyrics","search"],children:el("button",{className:D.inlineButton,onClick:e=>{bc26.forget();e.currentTarget.textContent="Cleared"},children:"Clear"})})
+ ]})
+}

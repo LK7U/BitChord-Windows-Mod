@@ -1,0 +1,12 @@
+const prepared=bcNextDeck;
+if(prepared&&prepared.ready&&prepared.id===a.entryId&&prepared.deck===e[1-_]&&prepared.quality===bc24.get().quality&&prepared.ready.videoId===a.track.videoId&&t===0&&c()&&!I.getState().automix&&!E?.inParty()){
+ bcNextDeck=null;
+ const previous=e[_];_=1-_;prepared.deck.gain=1;previous.gain=0;y();previous.engine.stop().catch(()=>{});
+ I.setState({deck:(I.getState().deck||0)+1});
+ try{
+   await prepared.deck.audio.play();
+   if(o!==P)return;
+   if(!c())prepared.deck.audio.pause();
+   Y(prepared.ready,a.track);I.setState({status:prepared.deck.audio.paused?"paused":"playing"});V();C();return;
+ }catch{if(o!==P)return}
+}else bcReleaseNext();

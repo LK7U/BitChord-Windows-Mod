@@ -1,0 +1,9 @@
+if(name.includes('/'))one("BitChord v2.7.5","BitChord v2.7.6");
+else{
+const original=read('v274/'+name);
+const begin=':host([data-bc-alt]) .lyrics-container { --lyplus-text-secondary:',end=':host([data-bc-alt]) .lyrics-line.active .lyrics-translation-container';
+const colors=original.slice(original.indexOf(begin),original.indexOf(end)).replace('filter:none!important;','');
+one(end,colors+end);
+sub('@media (prefers-reduced-motion:no-preference){.lyrics-line:not(.far-line) .lyrics-translation-container',':host([data-bc-alt]) .lyrics-line:not(.lyrics-gap):hover',':host([data-bc-alt]) .lyrics-container .lyrics-line.active:not(.lyrics-gap){filter:none!important;opacity:1!important;transition-property:transform!important} :host([data-bc-alt]) .lyrics-line.active .lyrics-translation-container[lang]{animation:none!important;transition:none!important;color:var(--lyplus-text-primary);opacity:1}');
+one(':host([data-bc-light][data-bc-alt]) .lyrics-line{transition-property',':host([data-bc-light][data-bc-alt]) .lyrics-line:not(.active){transition-property');
+}

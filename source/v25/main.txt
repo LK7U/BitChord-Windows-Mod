@@ -1,0 +1,25 @@
+// Fixed destination for on-demand translation. No credentials, playback IDs or account data.
+const bc25Requests=new Map();
+async function bc25Fetch({id,target,mode,text}={}){
+ if(typeof id!=="string"||!/^[a-z0-9-]{8,64}$/i.test(id)||bc25Requests.has(id)||
+    !["translation","romanization"].includes(mode)||typeof text!=="string"||!text.trim()||
+    text.length>3500||typeof target!=="string"||!/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/.test(target))
+    return {error:"bad request"};
+ if(bc25Requests.size>=6)return {error:"limited"};
+ const ctrl=new AbortController();
+ bc25Requests.set(id,ctrl);
+ const timer=setTimeout(()=>ctrl.abort(),12000);
+ try {
+   const body=new URLSearchParams({client:"dict-chrome-ex",sl:"auto",tl:target,dt:mode==="translation"?"t":"rm",q:text});
+   const response=await fetch("https://translate.googleapis.com/translate_a/single",{method:"POST",body,signal:ctrl.signal,credentials:"omit",redirect:"error",headers:{Accept:"application/json"}});
+   if(!response.ok){await response.body?.cancel();return {error:[403,429].includes(response.status)?"limited":"network"}}
+   const data=await response.json();
+   if(!Array.isArray(data?.[0])||typeof data[2]!=="string"||!data[2].trim())return {error:"invalid"};
+   const index=mode==="translation"?0:3;
+   const value=data[0].map(p=>typeof p?.[index]==="string"?p[index]:"").join("");
+   return value.trim()&&value.length<=30000?{text:value,source:data[2]}:{error:"invalid"};
+ }catch{return {error:"network"}}
+ finally{clearTimeout(timer);bc25Requests.delete(id)}
+}
+function bc25Cancel({id}={}){bc25Requests.get(id)?.abort();return true}
+

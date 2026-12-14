@@ -1,0 +1,24 @@
+function l(raw){
+ try{
+   const saved=JSON.parse(raw??"null");
+   if(!Array.isArray(saved?.queue)||!Number.isInteger(saved.index)||saved.index<0||saved.index>=saved.queue.length)return null;
+   const queue=[],seen=new Set();
+   let index=-1,next=-1;
+   for(const [i,item] of saved.queue.entries()){
+     if(!item||typeof item.entryId!=="string"||!item.entryId||!c.has(item.tier)||typeof item.track?.videoId!=="string"||!item.track.videoId||seen.has(item.entryId))continue;
+     seen.add(item.entryId);
+     const track={...item.track};
+     track.artists=Array.isArray(track.artists)?track.artists.filter(x=>typeof x?.name==="string"):[];
+     if(typeof track.title!=="string")track.title="";
+     if(typeof track.thumbnail!=="string"||track.thumbnail.startsWith("blob:"))track.thumbnail=null;
+     if(i===saved.index)index=queue.length;
+     if(i>saved.index&&next<0)next=queue.length;
+     queue.push({...item,track});
+   }
+   if(!queue.length)return null;
+   const same=index>=0;
+   if(!same)index=next>=0?next:queue.length-1;
+   const pos=Number(saved.positionSec);
+   return {queue,index,positionSec:same&&Number.isFinite(pos)?Math.max(0,pos):0,radioMemory:same?saved.radioMemory:undefined};
+ }catch{return null}
+}

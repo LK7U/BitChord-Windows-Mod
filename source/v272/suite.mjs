@@ -1,0 +1,56 @@
+import {bc27} from '../v27/bc27.js';globalThis.bc27=bc27;
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
+const {bc25}=await import('./bc25.js');
+const main=fs.readFileSync('v272/main.cjs','utf8');
+const api=Function('require','process',main.slice(main.indexOf("const bc25Requests="),main.indexOf("function createDispatcher("))+';return {local:bcTranslateLocal,net:bc25Fetch,cancel:bc25Cancel,close:()=>bcLocalThread&&bcDisposeLocal(bcLocalThread)}')(require,{resourcesPath:path.resolve("v25")});
+assert.equal(bc25.languages.length,133);assert.equal(bc25.get(),'pt');
+assert.equal(bc25.choose('xx'),false);assert.equal(bc25.normalize('pt-BR'),'pt');
+bc25.choose('fr');storage.set('bitchord:translation25','bad');assert.equal((await import('./bc25.js?retry')).bc25.get(),'fr');bc25.choose('pt');
+const line=(s,r)=>({text:[{text:s,timestamp:105,endtime:2300}],...r});
+const base={track:'A',lang:'pt',mode:'translation',signal:new AbortController().signal};
+const run=(lines,bridge,overrides={})=>bc25.transform({...base,lines,bridge,...overrides});
+function bridge(net,local=()=>{throw Error("no local model")}){return{call:async(method,params)=>{switch(method){case'lyrics.translate25':return net(params);case'lyrics.translateLocal':return local(params);case'lyrics.cancel25':return true;default:throw Error(method)}}}}
+const offline=bridge(()=>({error:'network'}),api.local);
+const none=bridge(()=>({error:'network'}));
+try{
+ const lines=[line("The blue train arrives today."),line("Je regarde la pluie tomber."),line("Quiero ver el cielo azul.")];
+ const local=await run(lines,offline);console.log("offline",local.state,[...local.map.values()]);assert.equal(local.map.size,3);
+ assert.match(local.map.get(lines[0]).lead,/trem|comboio/i);assert.match(local.map.get(lines[1]).lead,/chuva/i);assert.match(local.map.get(lines[2]).lead,/céu/i);
+ const english=await run([lines[1]],offline,{lang:'en'});assert.match(english.map.get(lines[1]).lead,/rain/i);
+ const native=line('Hello',[{}]);native.bcNative=new Map([['pt','Olá'],['es','Hola']]);
+ assert.equal((await run([native],none)).map.get(native).lead,'Olá');
+ assert.equal((await run([native],none,{lang:'es'})).map.get(native).lead,'Hola');
+ assert.equal((await run([native],none,{lang:'it'})).state,'error');
+ const k=line('こんにちは',{romanizedText:'Konnichiwa'});
+ assert.equal((await run([k],none,{mode:'romanization'})).map.get(k).lead,'Konnichiwa');
+ const q=line("Onde está meu livro?");
+ const already=await run([q],bridge(({text})=>({text,source:"pt-BR"})));assert.equal(already.state,"same");assert.equal(already.map.size,0);
+ const silent=await run([line("♪")],none);assert.equal(silent.map.size,0);
+ assert.equal((await run([k],bridge(()=>({error:'limited'})))).state,'limited');
+ assert.equal((await run([k],bridge(()=>({text:'こんにちは',source:"ja"})))).state,'error');
+ console.log('PASS native matches exact language, same, romanization, instrumental, unavailable and unchanged responses');
+ let calls=0;
+ const malformed=bridge(({text})=>{calls++;return {text:text.includes('\ue000')?'missing separator':'Translation '+text,source:'en'}});
+ const b=[line('My friend'),line('The moon'),line('My friend')];const split=await run(b,malformed);
+ assert.equal(split.map.size,3);assert.equal(split.map.get(b[1]).lead,'Translation The moon');assert.equal(calls,3);
+ const repeated=await run(b,none);assert.equal(repeated.map.size,3);
+ const different=await run(b,none,{lang:'es'});assert.equal(different.map.size,0);
+ const back=[line('The blue train',{backgroundText:[{text:'The station'}]})];
+ const bg=await run(back,bridge(()=>({text:'O trem azul\uE000 0000 \uE001A estação',source:'en'})));
+ assert.deepEqual(bg.map.get(back[0]),{lead:"O trem azul",back:"A estação"});
+ const partly=await run([line('A test',{bcNative:new Map([['pt','Teste']])}),line('Καλημέρα')],none);assert.equal(partly.state,'partial');
+ const big=Array.from({length:100},(_,i)=>line('The blue train '+i+' today '.repeat(40)));
+ let concurrent=0,peak=0,batches=0,maxLength=0;
+ const partial=bridge(async({text})=>{maxLength=Math.max(maxLength,text.length);peak=Math.max(peak,++concurrent);batches++;await new Promise(r=>setTimeout(r,10));concurrent--;return {text:text.replaceAll('The blue train','O trem azul'),source:'en'}});
+ assert.equal((await run(big,partial)).map.size,100);assert.equal(peak,2);assert(maxLength<=3500&&batches>=8);
+ console.log('PASS retries after broken markers, cache isolation, background vocals, partial responses, '+batches+' batches, peak '+peak+' requests');
+ const c=new AbortController();let cancelled=0;
+ const slow={call:async(name)=>{if(name==="lyrics.cancel25"){cancelled++;return true}c.abort();return {text:'Too late',source:'de'}}};
+ await assert.rejects(run([line('Guten Abend')],slow,{signal:c.signal}),{name:"AbortError"});assert.equal(cancelled,1);
+ const id=crypto.randomUUID();assert.equal((await api.net({id,target:'pt',mode:'translation',text:'x'.repeat(3501)})).error,'bad request');
+ const request=api.net({id,target:'pt',mode:'translation',text:'The test is over.'});api.cancel({id});assert.equal((await request).error,'network');
+ console.log('PASS cancellation and request bounds');
+}finally{api.close()}
+

@@ -1,0 +1,40 @@
+function BcSound(){
+ const prefs=Y.useSyncExternalStore(bc24.watch,bc24.get),preset=bc24.selected();
+ const el=Q.jsx;
+ const eqSearch=je("Equalizer",["bass","treble","vocal","bright","bands","sound","custom","hz","preset","eq"]);
+ const [feedback,setFeedback]=Y.useState("");
+ const toggle=(key,label,detail,icon,keywords)=>el(O,{icon,label,detail,checked:prefs[key],keywords,onChange:v=>bc24.set({[key]:v})},key);
+ const button=(title,onClick)=>el("button",{type:"button",className:D.inlineButton,onClick,children:title});
+ return Q.jsxs(E,{header:"Sound & AutoPlay",children:[
+   el(j,{icon:Ie,title:"Streaming quality",keywords:["audio","bitrate","premium","kbps"],detail:"Highest prefers the best available bitrate. Balanced aims for 160 kbps or less. Applies to the next stream.",value:prefs.quality,options:[{value:"balanced",label:"Balanced"},{value:"highest",label:"Highest"}],onChange:quality=>bc24.set({quality})}),
+   toggle("indicator","Show audio quality","Show codec and bitrate under the artist in the full-screen player. File averages are approximate.",fe,["stream","kbps","stats"]),
+   toggle("normalize","Normalize volume","Soften loud tracks and sudden peaks. Your volume setting stays the same.",Ie,["level","loudness","sound","audio"]),
+   toggle("eq","Equalizer","Adjust five frequency bands or choose a preset.",Ge,["bass","treble","vocal","bright","bands","sound","custom","hz","preset","eq"]),
+   eqSearch&&prefs.eq&&Q.jsxs("div",{style:{padding:"2px 16px 16px"},children:[
+     el("div",{className:"flex items-center gap-1",style:{flexWrap:"wrap",marginBottom:10},role:"group","aria-label":"Equalizer presets",children:Object.keys(bc24.presets).map(label=>
+       el("button",{type:"button",className:"rounded-pill px-3 py-1 type-callout hover:bg-quinary","aria-pressed":label===preset,style:{background:label===preset?"var(--key, #e94762)":undefined,color:label===preset?"white":undefined},onClick:()=>bc24.set({bands:[...bc24.presets[label]]}),children:label},label))}),
+     ...bc24.frequencies.map((hz,index)=>{
+       const value=prefs.bands[index],label=hz>=1000?hz/1000+" kHz":hz+" Hz";
+       return Q.jsxs("label",{className:"type-callout",style:{display:"grid",gridTemplateColumns:"59px minmax(0,1fr) 58px",alignItems:"center",gap:12,minHeight:34,fontVariantNumeric:"tabular-nums"},children:[
+         el("span",{children:label}),el("input",{type:"range",min:-9,max:9,step:1,value,"aria-label":label,"aria-valuetext":value+" dB",style:{appearance:"auto",width:"100%",cursor:"pointer",accentColor:"var(--key,#ed405c)"},onChange:e=>{const bands=prefs.bands.slice();bands[index]=Number(e.currentTarget.value);bc24.set({bands})}}),
+         el("span",{style:{textAlign:"right"},children:(value>0?"+":"")+value+" dB"})]},hz)
+     }),el("div",{className:D.rowDetail,style:{marginTop:6},children:preset==="Custom"?"Custom · Choose Flat to reset.":"Preset · "+preset})]}),
+   toggle("learn","Personalize AutoPlay","Use early skips and completed songs to improve upcoming recommendations on this device.",Te,["learn","history","radio","genre","recommendations"]),
+   el(M,{icon:g,title:"Listening preferences",detail:feedback||"Reset what AutoPlay has learned. Your library and queue stay intact.",keywords:["reset","history","learning","autoplay"],children:button("Reset",()=>{if(window.confirm("Reset AutoPlay learning on this device?")){bc24.resetTaste();setFeedback("Listening preferences reset.")}})})
+ ]})
+}
+function BcHealth(){
+ const events=Y.useSyncExternalStore(bc24.watchLog,bc24.events);
+ const [expanded,setExpanded]=Y.useState(false);
+ const el=Q.jsx;
+ const match=je("Diagnostics",["playback","errors","log","cache","buffering","repair"]);
+ if(!match)return null;
+ return Q.jsxs(E,{header:"Diagnostics",children:[
+   el(N,{icon:fe,title:"Recent events",value:events.length?String(events.length):"None",detail:"Playback, buffering and recovery events. Stored locally without track names.",keywords:["diagnostics","errors","log","cache","playback","buffering","repair"],onClick:()=>setExpanded(!expanded)}),
+   expanded&&Q.jsxs("div",{style:{padding:"4px 16px 14px"},children:[
+     !events.length&&el("div",{className:D.rowDetail,children:"No recent events."}),
+     ...events.slice().reverse().map((evt,i)=>Q.jsxs("div",{style:{padding:"5px 0"},children:[el("span",{className:D.rowDetail,children:new Date(evt.at).toLocaleString("en-GB")+" · "}),evt.label,evt.count>1?" × "+evt.count:""]},i)),
+     events.length>0&&el("button",{type:"button",className:D.inlineButton,onClick:()=>bc24.resetLog(),children:"Clear events"})
+   ]})
+ ]})
+}

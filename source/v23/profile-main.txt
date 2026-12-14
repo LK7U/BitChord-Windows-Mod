@@ -1,0 +1,31 @@
+// Small desktop fallback, scoped to this userData directory.
+function bcProfilePath(){
+ return require('node:path').join(import_electron5.app.getPath('userData'),'bitchord-profile.json');
+}
+function bcReadProfile(){
+ try{
+   const value=JSON.parse(require('node:fs').readFileSync(bcProfilePath(),'utf8'));
+   if(value?.schema===1 && value.completed===true && typeof value.nickname==='string' && value.nickname.length<=40)
+     return {completed:true,nickname:value.nickname};
+ }catch{}
+ return null;
+}
+function bcSaveProfile(nickname){
+ if(typeof nickname!=='string'||nickname.length>40)return false;
+ const fs=require('node:fs'), file=bcProfilePath(), next=file+'.next';
+ if(bcReadProfile()?.nickname===nickname)return true;
+ try{
+   fs.writeFileSync(next,JSON.stringify({schema:1,completed:true,nickname}),{encoding:'utf8',mode:0o600});
+   fs.renameSync(next,file);
+   return true;
+ }catch{ return false }
+}
+function bcServeProfile(){
+ const ipc=import_electron5.ipcMain;
+ ipc.on('bitchord:profile:read',event=>{
+   event.returnValue=fromPage(event)&&event.senderFrame===event.sender.mainFrame?bcReadProfile():null;
+ });
+ ipc.handle('bitchord:profile:save',(event,nickname)=>
+   fromPage(event)&&event.senderFrame===event.sender.mainFrame&&bcSaveProfile(nickname)
+ );
+}

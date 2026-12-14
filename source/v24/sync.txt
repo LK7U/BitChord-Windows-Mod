@@ -1,0 +1,20 @@
+let bcNext=null,bcRunningLight=false;
+function y(light=false){
+ if(v){
+   if(light||bcSyncAbort?.signal.aborted||bcRunningLight)bcNext=bcNext===false?false:light;
+   return v;
+ }
+ bcNext=null;bcRunningLight=light;
+ v=Promise.resolve().then(async()=>{
+   try {
+     let mode=light;
+     do{
+       bcRunningLight=mode;
+       await b(mode);
+       mode=bcNext;
+       bcNext=null;
+     }while(mode!==null&&s.getState().keepLiked);
+   }finally{v=null;bcRunningLight=false;bcNext=null}
+ });
+ return v;
+}

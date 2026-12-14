@@ -1,0 +1,16 @@
+let bcNextDeck=null;
+function bcReleaseNext(){
+ const item=bcNextDeck;bcNextDeck=null;
+ if(item&&item.deck!==g?.[_])item.deck.engine.stop().catch(()=>{});
+}
+function bcPrepareNext(){
+ const st=I.getState();
+ if(!g||st.automix||st.crossfadeSec||q||k||E?.inParty()||st.repeat==="one"||navigator.connection?.saveData){bcReleaseNext();return}
+ const audio=g[_].audio,left=audio.duration-audio.currentTime;
+ const entry=st.queue[st.index+1];
+ if(bcNextDeck&&(entry?.entryId!==bcNextDeck.id||left>30||bcNextDeck.quality!==bc24.get().quality))bcReleaseNext();
+ if(!entry||bcNextDeck||st.status!=="playing"||!Number.isFinite(left)||left>16||left<2||audio.paused||audio.seeking)return;
+ const deck=g[1-_],ticket=bcNextDeck={deck,id:entry.entryId,quality:bc24.get().quality};
+ deck.gain=0;y();
+ deck.engine.load(entry.track.videoId,{autoplay:false}).then(result=>{if(ticket===bcNextDeck)ticket.ready=result}).catch(()=>{});
+}

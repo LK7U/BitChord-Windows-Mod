@@ -1,0 +1,1 @@
+f=this.cachedLineData?.[i]?.lineIsRTL??false,p=c?L`<div class="bc-bg" dir="auto">${t.backgroundText.map(x=>x.text).join("")}</div>`:"",w=L`<div class="bc-main" dir="auto">${t.text.map(x=>L`<span class="bc-word" data-at="${x.timestamp}">${x.text}</span>`)}</div>`,

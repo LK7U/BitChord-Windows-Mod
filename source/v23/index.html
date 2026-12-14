@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // The extension trusts https://bitchord.in only (web/extension/site.config.ts),
+      // so www goes there before anything loads, keeping its path and query.
+      if (location.hostname === 'www.bitchord.in') location.replace('https://bitchord.in' + location.pathname + location.search + location.hash);
+      // The theme setting (src/state/theme.ts), put on before the first paint
+      // so a page set to Light doesn't open dark and then flip.
+      try {
+        var theme = localStorage.getItem('bitchord:theme') || 'dark';
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <title>BitChord v2.3</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="module" crossorigin src="/assets/index-D4KmC3wO.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-COiEfhsA.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-Dm4kInid.js">
+    <link rel="modulepreload" crossorigin href="/assets/config-Dpk0RJ1Y.js">
+    <link rel="modulepreload" crossorigin href="/assets/useExtension-CMzZcntw.js">
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-BLdHbfdN.js">
+    <link rel="modulepreload" crossorigin href="/assets/bridge-nFBtROXQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/trackLog-CyDXzvcu.js">
+    <link rel="modulepreload" crossorigin href="/assets/innertube-BylVfw8K.js">
+    <link rel="modulepreload" crossorigin href="/assets/BitChord-shared-DkcDKbvR.js">
+    <link rel="modulepreload" crossorigin href="/assets/middleware-ZXcm-2wU.js">
+    <link rel="modulepreload" crossorigin href="/assets/api-B1LGVMR2.js">
+    <link rel="modulepreload" crossorigin href="/assets/queries-aLddAfim.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-dom-DZJON9t6.js">
+    <link rel="modulepreload" crossorigin href="/assets/PageHeader-DnSRK1A6.js">
+    <link rel="modulepreload" crossorigin href="/assets/PrefetchLink-Cr6HagKM.js">
+    <link rel="modulepreload" crossorigin href="/assets/ids-CufHs5zA.js">
+    <link rel="modulepreload" crossorigin href="/assets/artwork-D4dqvi0V.js">
+    <link rel="modulepreload" crossorigin href="/assets/builder-DwWFXvZB.js">
+    <link rel="modulepreload" crossorigin href="/assets/player-BphAfne2.js">
+    <link rel="modulepreload" crossorigin href="/assets/createLucideIcon-B1SVKVR3.js">
+    <link rel="modulepreload" crossorigin href="/assets/audio-lines-KWwLhhje.js">
+    <link rel="modulepreload" crossorigin href="/assets/chevron-left-DfyBXGUS.js">
+    <link rel="modulepreload" crossorigin href="/assets/chevron-right-Dfm4FgCW.js">
+    <link rel="modulepreload" crossorigin href="/assets/download-C08_TNNX.js">
+    <link rel="modulepreload" crossorigin href="/assets/loader-circle-DtcEeZgQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/mic-vocal-CzB7z05B.js">
+    <link rel="modulepreload" crossorigin href="/assets/check-C6UOw9Tu.js">
+    <link rel="modulepreload" crossorigin href="/assets/Menu-2i5o3cls.js">
+    <link rel="modulepreload" crossorigin href="/assets/SleepTimerMenu-DK0NXWA6.js">
+    <link rel="modulepreload" crossorigin href="/assets/share-C9X4RbsP.js">
+    <link rel="modulepreload" crossorigin href="/assets/store-D8PhrCn5.js">
+    <link rel="modulepreload" crossorigin href="/assets/offset-DpnaBAb1.js">
+    <link rel="modulepreload" crossorigin href="/assets/TrackMenu-C6yOUa9V.js">
+    <link rel="modulepreload" crossorigin href="/assets/x-fZq-AAD2.js">
+    <link rel="modulepreload" crossorigin href="/assets/meshPalette-DQoxRBHv.js">
+    <link rel="modulepreload" crossorigin href="/assets/Dialog-Lq5cAbX8.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-C5xNSKjc.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

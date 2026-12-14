@@ -1,0 +1,18 @@
+const began=performance.now();
+const original=a.track.bcSource||a.track;
+let chosen=a.track;
+if(!t&&bc27.get().music&&!E?.inParty()&&!u(original.videoId))chosen=await bc27.song(original);
+else if(a.track.bcSource&&!t)chosen=original;
+if(o!==P)return;
+let r;
+try{r=await n.engine.load(chosen.videoId,{startSec:t,autoplay:c})}
+catch(err){
+ if(o!==P||chosen.videoId===original.videoId||err?.name==="SupersededError")throw err;
+ chosen=original;r=await n.engine.load(original.videoId,{startSec:t,autoplay:c})
+}
+if(o!==P)return;
+bc27.latency((performance.now()-began)/1000);
+if(chosen!==a.track){
+ const state=I.getState(),pos=state.queue.findIndex(x=>x.entryId===a.entryId);
+ if(pos===state.index&&pos>=0){const queue=state.queue.slice();a=queue[pos]={...queue[pos],track:chosen};I.setState({queue})}
+}

@@ -1,0 +1,5 @@
+const fs=require("fs"),read=f=>fs.readFileSync(f,"utf8").replace(/^\uFEFF/,"").replaceAll("\r",""),put=(f,s)=>fs.writeFileSync("v274/"+f,s);
+let edit=read("v273/edit.txt").replace(/if\(name==='out.*\n/,"").replace("v2.7.3","v2.7.4").replace("v2.7.2","v2.7.3").replace("}else{","}else{\ns=read('v27/'+name);\n"+read("v271/change.txt").split("\n").filter(x=>/^(one.*(signal: job.signal|bcPendingTimer|key ===))/.test(x)).join("\n")+"\none('bc26.remember(item, this.lyrics);','try{bc26.remember(item,this.lyrics)}catch{}');");
+put("edit.txt",edit);
+put("setup.cjs",read("v273/setup.cjs").replaceAll("v273/","v274/").replaceAll("v272/","v273/").replaceAll("v271/","v272/"));
+put("full.cjs",read("v273/full.cjs").replace("await wait(300);","await wait(800);for(let j=0;j<25;j++){panel.currentTime+=17;await wait(17)}").replace("let host=panel", "const root=panel.shadowRoot;const blur=[...root.querySelectorAll('.lyrics-line')].some(x=>getComputedStyle(x).filter.includes('blur'));console.log('CHECK effects',blur,root.querySelectorAll('.lyrics-syllable').length);check(row&&root.querySelector('.lyrics-syllable')&&(i===1||blur),'missing effects');let host=panel"));

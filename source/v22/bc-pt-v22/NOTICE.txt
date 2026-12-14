@@ -1,0 +1,8 @@
+Local Portuguese translation for BitChord v2.2
+Based on @browsermt/bergamot-translator 0.4.9. MPL-2.0.
+Source and notices are included in browsermt-bergamot-translator-0.4.9.tgz.
+https://github.com/browsermt/bergamot-translator
+https://www.mozilla.org/MPL/2.0/
+prepare.cjs generates runtime.cjs with the local Node.js loader from the worker sources in the archive.
+Models enpt, fren, esen from https://bergamot.s3.amazonaws.com/models/index.json.
+File locations and SHA-256 checksums are recorded in registry.json.

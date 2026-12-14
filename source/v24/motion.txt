@@ -1,0 +1,47 @@
+function Ys({motion:e,className:t,playing:n=true}){
+ const ref=D.useRef(null),stream=D.useRef(null);
+ const [src,setSrc]=D.useState(e.url),[loaded,setLoaded]=D.useState(false),[onscreen,visible]=D.useState(false);
+ const [allowed,allow]=D.useState(()=>!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
+ const [retained,retain]=D.useState(false);
+ const active=onscreen&&allowed&&n;
+ const playingRef=D.useRef(active);
+ playingRef.current=active;
+ D.useEffect(()=>{setLoaded(false);setSrc(e.url)},[e.url]);
+ D.useEffect(()=>{
+   const mq=matchMedia("(prefers-reduced-motion: reduce)");
+   const update=()=>allow(!mq.matches&&!document.hidden);
+   const io=new IntersectionObserver(entries=>visible(!!entries.at(-1)?.isIntersecting));
+   io.observe(ref.current);update();
+   mq.addEventListener("change",update);document.addEventListener("visibilitychange",update);
+   return ()=>{io.disconnect();mq.removeEventListener("change",update);document.removeEventListener("visibilitychange",update)};
+ },[]);
+ D.useEffect(()=>{
+   if(active){retain(true);return}
+   if(!retained)return;
+   const timer=setTimeout(()=>retain(false),18000);
+   return ()=>clearTimeout(timer);
+ },[active,retained]);
+ D.useEffect(()=>{
+   const video=ref.current;if(!video||!retained)return;
+   setLoaded(false);
+   const fallback=()=>{if(e.fallbackUrl&&e.fallbackUrl!==src)setSrc(e.fallbackUrl)};
+   let disposed=false,instance;
+   me(async()=>{let {default:H}=await import("./hls-M4HAHoZs.js");return {default:H}},[]).then(({default:H})=>{
+     if(disposed)return;
+     if(H.isSupported()){
+       instance=new H({capLevelToPlayerSize:true,maxBufferLength:8,backBufferLength:3,maxMaxBufferLength:15,enableWorker:true});
+       stream.current=instance;
+       instance.on(H.Events.ERROR,(_,err)=>{if(err.fatal&&!disposed)fallback()});
+       instance.loadSource(src);instance.attachMedia(video);if(!playingRef.current)instance.stopLoad();else video.play().catch(()=>{});
+     }else if(Js()){video.src=src;video.addEventListener("error",fallback,{once:true});if(playingRef.current)video.play().catch(()=>{})}
+   }).catch(()=>{if(!disposed)fallback()});
+   return ()=>{disposed=true;instance?.destroy();stream.current=null;video.removeEventListener("error",fallback);video.pause();if(video.getAttribute("src")){video.removeAttribute("src");video.load()}};
+ },[src,e.fallbackUrl,retained]);
+ D.useEffect(()=>{
+   const video=ref.current;
+   if(!video||!retained)return;
+   if(active){stream.current?.startLoad(-1);video.play().catch(()=>{})}
+   else{video.pause();stream.current?.stopLoad()}
+ },[active,retained,src]);
+ return F.jsx("video",{ref,className:t,"data-ready":loaded&&retained||undefined,muted:true,loop:true,playsInline:true,autoPlay:active,disablePictureInPicture:true,"aria-hidden":true,onPlaying:()=>setLoaded(true)});
+}

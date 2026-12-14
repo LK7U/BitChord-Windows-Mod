@@ -1,0 +1,8 @@
+:host .lyrics-container .lyrics-line[id^=lyrics-line-],:host .lyrics-container .lyrics-line .lyrics-line-container{filter:none!important;transform:none!important;will-change:auto!important;transition:opacity .18s ease!important;animation:none!important}
+:host .bc-main,:host .bc-bg{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700;-webkit-text-fill-color:currentColor;color:inherit}
+:host .bc-bg{font-size:.72em}
+:host .lyrics-container .lyrics-line.active .bc-main{color:var(--lyplus-text-primary,white)}
+:host .active .bc-future{opacity:.62}
+:host .lyrics-container:not(.user-scrolling) .lyrics-line.bc-past[id]{opacity:0!important}
+:host .lyrics-container .lyrics-line.lyrics-gap.active{opacity:1!important}
+

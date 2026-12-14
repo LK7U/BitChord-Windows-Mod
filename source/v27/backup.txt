@@ -1,0 +1,33 @@
+function bcSetupSnapshots(){
+ const ipc=import_electron5.ipcMain,fs=require('node:fs'),path=require('node:path');
+ const dir=path.join(import_electron5.app.getPath("userData"),"BitChord Backups");
+ const allowed=new Set(["player","audio24","taste24","lyrics","translation25","display26","player27"].map(t=>"bitchord:"+t));
+ function valid(k,x){
+  if(!allowed.has(k)||typeof x!=="string"||x.length>240000)return false;
+  if(k==="bitchord:translation25")return /^[a-z]{2,3}(-[A-Za-z]+)?$/.test(x);
+  try{const p=JSON.parse(x);return !!p&&typeof p==="object"&&!Array.isArray(p)}catch{return false}
+ }
+ const ok=event=>fromPage(event)&&event.senderFrame===event.sender.mainFrame;
+ const file=n=>path.join(dir,"settings-"+n+".json");
+ function load(){
+  for(let i=0;i<3;i++)try{
+   const data=JSON.parse(fs.readFileSync(file(i),"utf8"));
+   if(data.version===1&&Object.entries(data.values).every(([k,v])=>valid(k,v)))return data
+  }catch{}
+  return {values:{},version:1}
+ }
+ let previous=load();
+ ipc.on('bitchord:restore27',e=>{e.returnValue=ok(e)?previous.values:null});
+ ipc.handle('bitchord:save27',(e,values)=>{
+  if(!ok(e)||!values||!Object.entries(values).every(([k,v])=>valid(k,v)))return false;
+  const snapshot={version:1,values:{...previous.values,...values},date:Date.now()};
+  if(JSON.stringify(snapshot.values)===JSON.stringify(previous.values))return true;
+  try{
+   fs.mkdirSync(dir,{recursive:true});
+   const temp=file(0)+".tmp";fs.writeFileSync(temp,JSON.stringify(snapshot));
+   if(fs.existsSync(file(1)))fs.copyFileSync(file(1),file(2));
+   if(fs.existsSync(file(0)))fs.copyFileSync(file(0),file(1));
+   fs.renameSync(temp,file(0));previous=snapshot;return true
+  }catch{return false}
+ })
+}

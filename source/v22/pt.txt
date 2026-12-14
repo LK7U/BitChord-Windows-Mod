@@ -1,0 +1,159 @@
+// Local v2.2. Translations stay in memory, separately from the provider's text.
+const bcPtMemo=new Map();
+let bcPtEnabled=false;
+function bcPtLine(text) {
+ return String(text??'').replace(/\s+/gu,' ').trim();
+}
+function bcPtKey(line) {
+ return bcPtLine(line.text?.map(part=>part.text).join(''));
+}
+function bcPtBrazil(text){
+ const terms={autocarro:"ônibus",autocarros:"ônibus",telemóvel:"celular",telemóveis:"celulares",rapariga:"garota",raparigas:"garotas",rapazinho:"garotinho",ecrã:"tela",ecrãs:"telas",ficheiro:"arquivo",ficheiros:"arquivos"};
+ return bcPtLine(text).replace(/[\p{L}]+/gu,word=>{
+   const key=word.toLowerCase();
+   if(!Object.hasOwn(terms,key))return word;
+   const value=terms[key];
+   return word===key?value:word===word.toUpperCase()?value.toUpperCase():value[0].toUpperCase()+value.slice(1);
+ }).replace(/^O que ((?:eu |você |ele |ela |nós |eles |elas |vocês )?(?:tenho|tem|temos|têm|tinha|tinham|teria) (?:tanto |muito |mais )?medo)(\s*[?!.…]*)$/iu,'De que $1$2');
+}
+function bcPtGroup(text){
+ const t=text.toLowerCase().replace(/[’]/g,"'");
+ if (/[\u3040-\u30ff]/u.test(t)) return 'ja';
+ if (/[\uac00-\ud7af]/u.test(t)) return 'ko';
+ if (/\p{Script=Han}/u.test(t)) return 'zh';
+ if (/\p{Script=Cyrillic}/u.test(t)) return 'cyrillic';
+ if (/\p{Script=Arabic}/u.test(t)) return 'arabic';
+ if(/(?:^|[^\p{L}])(?:vocês?|amanhã|também|tô|nós|cê)|[ãõ]/u.test(t))return 'pt';
+ if(/(?:^|[^\p{L}])(?:[jldmtsn]|qu)'(?=\p{L})/u.test(t))return 'fr';
+ if (/(?:^|[^\p{L}])(?:je|tu es|elle|ce|plus rien|avec toi|sans|aussi|toujours|jamais|faire|yeux|fais|nuit|faut|tant|encore|veux|peux|jeune|sont|temps|coeur|sais|amour|trop|sous|monde|lui|même|cœur|aime|avec|dans|nous|vous|les|une|des|pas|est|sur|tout|pour|cette|mon|ma vie|mes|aux|mais oui|qui suis|rien|quand|aujourd'hui|comme|suis|toi|moi|chez|pourquoi|c'est|français|fille|femme|sourire|maison|être|sans toi|ma tête|jour|bonheur|chaque|seule)(?!\p{L})/u.test(t))return 'fr';
+ if (/(?:^|[^\p{L}])(?:i|i'm|the|he|was|she|we|you|my|it's|it|me too|how|they|when|and|with|there|where|your|what|don't|this|that|never|let|will|can|all|in the|just|from|get|love|feel|night|why|is|for|are|them|out|to|no one|day|every|time|by|of|heart|afraid|more|into|up|off|life|take|then|tell|right|so much|baby|wanna|ain\x27t|ll|please|go|still|need|too|like|eyes|now|but|won\x27t|here|think|forever|alone|on|back|know|down|tonight|oh yeah|way|our|us|were|hear|own|miss|hold|always|dream|shine|sweet|blue|falling|fire|song|rain|light|home|friends|believe|wish|hello|stay|friend|little|wait|kiss|dance|sun|world|dreams|again)(?!\p{L})/u.test(t))return 'en';
+ if (/(?:^|[^\p{L}])(?:quiero|pero|estoy|tú|estás|te amo mucho|voy|eres|más|también|corazón|tus|solo yo|donde|noche|mundo sin|hasta|todo lo|nunca más|siento|contigo voy|mucho|por ti|sobre el|el|en la|mi|de la|que me das|soy|como si|tengo|yo|una|mis|los|las|ella|del|hay|siempre|aqui estoy|cuando|porque no|tienes|con|por qué|sin ti|te quiero|vida mía|sueño|ojos|quieres|lluvia|cielo|español|nadie|estaba|dices|sueños|la vida|luna|mujer)(?!\p{L})|[ñ¿¡]/u.test(t))return 'es';
+ if (/(?:^|[^\p{L}])(?:você|eu|minha|meu|tá|isto|coração|nem|noite|seus|sempre|muito|só|tudo|a gente|quer|nós|sou|por mim|nossa|ainda|isso|aqui|está|mais|gente|agora|desde que|todos os|foi|das|aquela|não|ele|ela|até|quem|pode|essa|dessa|esse|desse|coisa|mim|tão|daqui|teu|tô|acho|olhos|amor da|casa de|pois|meus|uma|um|pra|nosso|estou|quero|viver|seu|também|hoje|amanhã|meu amor|saudade|onde|com|tenho|sem|quando|saudades|de mim|olhar|amar você|junto|gosto|lembro|tem|cantar|de novo)(?!\p{L})/u.test(t))return 'pt';
+ return '';
+}
+function bcPtPacks(keys,groups){
+
+ const packs=[];
+ let pack=[],size=0,lang='';
+ for(const key of keys){
+   const hint=groups.get(key);
+   const length=encodeURIComponent(key).length+3;
+   if(pack.length && (pack.length>=10 || size+length>3400 || (hint&&lang&&hint!==lang))){
+     packs.push(pack);pack=[];size=0;lang='';
+   }
+   if(hint)lang=hint;
+   pack.push(key);size+=length;
+ }
+ if(pack.length)packs.push(pack);
+ return packs;
+}
+async function bcPtFetch(keys,signal,lang,blocked){
+ if(signal.aborted)throw new DOMException('Cancelado','AbortError');
+ if(lang==='pt')return {lines:keys,source:'pt'};
+ if(['en','fr','es'].includes(lang)&&typeof s==='function'){
+    try{
+      const bridge=s();
+      if(bridge){
+        const lines=await bridge.call('lyrics.translateLocal',{lang,texts:keys},{signal,timeoutMs:26000});
+        if(Array.isArray(lines)&&lines.length===keys.length&&lines.every(x=>typeof x==='string'&&x.trim()))
+          return {lines:lines.map(bcPtBrazil),source:lang};
+      }
+    }catch(err){if(signal.aborted)throw err}
+ }
+ if(blocked)throw Object.assign(Error('temporarily unavailable'),{status:429});
+
+ const controller=new AbortController();
+ const abort=()=>controller.abort();
+ if(signal.aborted)throw new DOMException('Cancelado','AbortError');
+ signal.addEventListener('abort',abort,{once:true});
+ const timer=setTimeout(abort,7500);
+ try{
+   const url=new URL('https://translate.googleapis.com/translate_a/single');
+   url.search=new URLSearchParams({client:'gtx',sl:'auto',tl:'pt-BR',dt:'t',q:keys.join('\n')});
+   const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Object.assign(Error('status'),{status:response.status});
+   const data=await response.json();
+   if(!Array.isArray(data?.[0]))throw Error('no_translation');
+   const text=data[0].map(x=>typeof x?.[0]==='string'?x[0]:'').join('').trim();
+   const lines=text.split(/\r?\n/).map(bcPtLine);
+   if(lines.length!==keys.length || lines.some(x=>!x))return null;
+   return {lines,source:String(data[2]||'').toLowerCase()};
+ }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+}
+async function bcPtTranslate(keys,signal,publish){
+ const values=new Map(),pending=[],groups=new Map();
+ const hints=keys.map(bcPtGroup),firstHint=hints.find(Boolean);
+ let last='';
+ for(let i=0;i<keys.length;i++){
+   if(hints[i])last=hints[i];
+   if(!groups.has(keys[i]))groups.set(keys[i],last||firstHint||'');
+ }
+ const cacheKey=k=>groups.get(k)+'\n'+k;
+
+ for(const key of new Set(keys)){
+   if(!key || !/\p{L}/u.test(key))continue;
+   if(/^(?:o+h*|a+h+|u+h+|m{2,}|hm+|la|na|ha|[\s,!?.()–-])+$/iu.test(key)){values.set(key,key);continue}
+   if(bcPtMemo.has(cacheKey(key)))values.set(key,bcPtMemo.get(cacheKey(key)));
+   else pending.push(key);
+ }
+ if(values.size && pending.length)publish(new Map(values));
+ const packs=bcPtPacks(pending,groups);
+ let cursor=0,requests=0,failed=false,blocked=false;
+ const limit=Math.min(200,packs.length*2+8);
+ const remember=(key,value)=>{
+   values.set(key,value);
+   bcPtMemo.set(cacheKey(key),value);
+   if(bcPtMemo.size>600)bcPtMemo.delete(bcPtMemo.keys().next().value);
+ };
+ async function batch(keys,depth=0) {
+   if(signal.aborted || requests>=limit || !keys.length)return;
+   let result;
+   for(let attempt=0;attempt<2;attempt++){
+     if(signal.aborted||requests>=limit)return;
+     requests++;
+     try{result=await bcPtFetch(keys,signal,groups.get(keys[0]),blocked);break}
+     catch(err){
+       if(signal.aborted)return;
+       if(err.status===429||err.status===403){blocked=true;failed=true;return}
+       if(attempt||err.status>=400&&err.status<500){failed=true;return}
+       await new Promise(resolve=>setTimeout(resolve,400));
+     }
+   }
+   if(signal.aborted)return;
+   if(!result){
+     if(keys.length>1 && depth<4) {
+       const mid=Math.ceil(keys.length/2);
+       await batch(keys.slice(0,mid),depth+1);
+       await batch(keys.slice(mid),depth+1);
+     }else failed=true;
+     return;
+   }
+   const retry=[];
+   keys.forEach((key,i)=>{
+     const value=result.lines[i];
+     if(key===value && !result.source.startsWith('pt') && keys.length>1 && bcPtGroup(key)!=='pt' && key.length>=10 && !/^(?:oh|ah|la|na|yeah|uh|ha|mm|[\s,!?.-])+$/iu.test(key)){
+       retry.push(key);
+     }else if(key===value && !result.source.startsWith('pt') && key.length>=12 && ['en','fr','es'].includes(bcPtGroup(key))){
+       failed=true;
+     }else remember(key,value);
+   });
+   if(retry.length && !depth){
+     for(const key of retry.slice(0,4))await batch([key],1);
+   } else for(const key of retry)if(result.source.startsWith('pt'))remember(key,key);
+ }
+ let sent=0;
+ async function worker(){
+   while(cursor<packs.length&&!signal.aborted&&requests<limit){
+     await batch(packs[cursor++]);
+     if(cursor<packs.length && values.size && !signal.aborted && Date.now()-sent>350){sent=Date.now();publish(new Map(values))}
+     if(failed && !values.size && !packs.slice(cursor).some(pack=>['en','fr','es','pt'].includes(groups.get(pack[0]))))break;
+   }
+ }
+ await Promise.all([worker(),worker()]);
+ if(signal.aborted)return;
+ publish(new Map(values));
+ const missing=pending.filter(k=>!values.has(k)).length;
+ const changed=[...values].some(([k,v])=>k!==v);
+ return missing? (blocked?'limited':changed?'partial':'error') : changed?'done':'same';
+}
+

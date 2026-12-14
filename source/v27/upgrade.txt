@@ -1,0 +1,13 @@
+bcHigher(){
+ const player=this.player;
+ if(!player||this.loading||this.audio.paused||this.audio.seeking||this.offlineUrl||bc24.get().quality!=="highest")return;
+ const tracks=player.getVariantTracks(),active=tracks.find(t=>t.active),best=Ot(tracks,this.preferredCodecs)?.track;
+ if(!active||!best||active.id===best.id||active.language!==best.language||bcRate(best)<=bcRate(active))return;
+ if(this.audio.buffered.length&&this.audio.buffered.end(this.audio.buffered.length-1)-this.audio.currentTime<4)return;
+ player.selectVariantTrack(best,false);
+ return best.id
+}
+bcActual(){
+ const v=this.player?.getVariantTracks().find(t=>t.active);if(!v)return;
+ return {id:v.id,codec:Tt(v.audioCodec),itag:(v.originalAudioId||"").split("-")[0]||null,bitrateKbps:Math.round(bcRate(v)/1000)||null,sampleRateHz:v.audioSamplingRate,channels:v.channelsCount}
+}

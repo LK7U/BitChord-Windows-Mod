@@ -1,0 +1,12 @@
+if(name.includes('/')){
+one('BitChord v2.7.3','BitChord v2.7.4');
+}else{
+s=read('v27/'+name);
+one('signal: job.signal,\n          bridge: s(),','signal:job.signal,progress:map=>{if(valid())this.bcReplaceTranslations(map)},bridge:s(),');
+one('(e.key === `Enter` || e.key === ` `) && this.handleLineClick(t);','if(!n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();this.handleLineClick(t)}');
+one('this.bcJob?.abort();','clearTimeout(this.bcPendingTimer);this.bcJob?.abort();');
+one('this.bcSetNotice(this.isLoading ? "loading" : "error");','this.bcSetNotice(this.isLoading?"loading":"error");if(this.isLoading)this.bcPendingTimer=setTimeout(()=>{if(this.bcState==="loading"&&!this.bcJob)this.bcSetNotice("error")},24000);');
+one('bc26.remember(item, this.lyrics);','try{bc26.remember(item,this.lyrics)}catch{}');
+one('$.jsx(BcTools, { element: p }, r)','$.jsx(BcTools, { element: p }, "tools:"+r)');
+one('                  onElement: m,\n                },\n                r,','                  onElement: m,\n                },\n                "lyrics:"+r,');
+}

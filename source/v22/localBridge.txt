@@ -1,0 +1,43 @@
+// Local BitChord v2.2. Start translation only on demand, off the UI thread.
+let bcLocalThread=null,bcLocalIdle=null,bcLocalId=0;
+const bcLocalPending=new Map();
+function bcDisposeLocal(thread){
+ if(thread!==bcLocalThread)return;
+ bcLocalThread=null;
+ clearTimeout(bcLocalIdle);
+ for(const job of bcLocalPending.values()){clearTimeout(job.timer);job.reject(Error('translation unavailable'))}
+ bcLocalPending.clear();
+ void thread.terminate().catch(()=>{});
+}
+function bcTakeLocal(){
+ if(bcLocalThread)return bcLocalThread;
+ const file=require('node:path').join(process.resourcesPath,'bc-pt-v22','engine.cjs');
+ const thread=bcLocalThread=new (require('node:worker_threads').Worker)(file,{execArgv:[]});
+ thread.once('error',()=>bcDisposeLocal(thread));
+ thread.once('exit',()=>bcDisposeLocal(thread));
+ thread.on('message',({id,lines})=>{
+   if(thread!==bcLocalThread)return;
+   const job=bcLocalPending.get(id);
+   if(!job)return;
+   bcLocalPending.delete(id);clearTimeout(job.timer);
+   if(Array.isArray(lines))job.resolve(lines);
+   else job.reject(Error('translation failed'));
+   if(!bcLocalPending.size){
+     bcLocalIdle=setTimeout(()=>bcDisposeLocal(thread),60000);
+     bcLocalIdle.unref();
+   }
+ });
+ return thread;
+}
+function bcTranslateLocal({lang,texts}={}){
+ if(!['en','fr','es'].includes(lang)||!Array.isArray(texts)||!texts.length||texts.length>10||
+    !texts.every(line=>typeof line==='string'&&line.trim()&&line.length<=1500)||bcLocalPending.size>=10)
+   throw Error('invalid translation request');
+ clearTimeout(bcLocalIdle);
+ const thread=bcTakeLocal(),id=++bcLocalId;
+ return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>bcDisposeLocal(thread),25000);
+   bcLocalPending.set(id,{resolve,reject,timer});
+   thread.postMessage({id,lang,texts});
+ });
+}

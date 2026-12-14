@@ -1,0 +1,9 @@
+const big=document.createElement("am-lyrics");big.setAttribute("data-full","");big.style.cssText="display:block;height:480px;width:550px";big.bcTrack="stress";
+const ts=n=>new Date(n).toISOString().slice(11,23);
+big.ttml='<tt xmlns="http://www.w3.org/ns/ttml"><body><div>'+Array.from({length:100},(_,i)=>{const n=i*3000;return '<p begin="'+ts(n)+'" end="'+ts(n+2950)+'">'+['Je ','regarde ','la ','pluie ','tomber.'].map((w,k)=>'<span begin="'+ts(n+k*580)+'" end="'+ts(n+k*580+570)+'">'+w+'</span>').join('')+'</p>'}).join('')+'</div></body></tt>';
+document.body.append(big);await until(()=>big.lyrics?.length===100&&!big.isLoading,"long fixture");await big.updateComplete;
+const root=big.shadowRoot;let seek;big.addEventListener("line-click",e=>seek=e.detail.timestamp);
+let start=performance.now();for(let j=0;j<3000;j++)big.currentTime=40000+j*10;
+console.log("CHECK stress",root.querySelectorAll("*").length,performance.now()-start,root.querySelectorAll(".lyrics-line.active").length,big.lyricsContainer.scrollTop);
+root.getElementById("lyrics-line-10").click();check(seek===30000,"seek "+seek);
+await big.toggleTranslation();await big.updateComplete;console.log("CHECK long",big.bcState,root.querySelectorAll('[lang="pt"]').length,big.lyricsContainer.scrollTop);check(root.querySelectorAll('[lang="pt"]').length===100,"long translation");big.remove();

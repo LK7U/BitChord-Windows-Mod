@@ -1,0 +1,17 @@
+if(location.protocol==="app:"&&location.host==="bitchord"&&process.isMainFrame!==false){
+ try{
+  const ipc=import_electron.ipcRenderer;
+  const keys=["player","audio24","taste24","lyrics","translation25","display26","player27"].map(t=>"bitchord:"+t);
+  const saved=ipc.sendSync("bitchord:restore27")||{};
+  const valid=(k,v)=>{try{if(!v)return false;if(k.endsWith("translation25"))return /^[a-z]{2,3}(-[A-Za-z]+)?$/.test(v);const x=JSON.parse(v);return x&&typeof x==="object"&&!Array.isArray(x)}catch{return false}};
+  for(const k of keys)if(!valid(k,localStorage.getItem(k))&&valid(k,saved[k]))localStorage.setItem(k,saved[k]);
+  let before="";
+  const backup=()=>{
+   const values={};for(const k of keys){const value=localStorage.getItem(k);if(valid(k,value))values[k]=value}
+   const current=JSON.stringify(values);
+   if(current!==before)ipc.invoke("bitchord:save27",values).then(ok=>{if(ok)before=current}).catch(()=>{})
+  };
+  window.addEventListener("DOMContentLoaded",backup,{once:true});window.addEventListener("pagehide",backup);
+  setInterval(backup,15000)
+ }catch{}
+}

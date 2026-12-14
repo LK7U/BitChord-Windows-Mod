@@ -1,0 +1,47 @@
+function bcNear(a,b){
+ if(a===b)return 1;
+ const len=Math.max(a.length,b.length);
+ if(Math.min(a.length,b.length)<3||len>48||Math.abs(a.length-b.length)>2)return 0;
+ const max=len>=7?2:1;
+ if(Math.abs(a.length-b.length)>max)return 0;
+ if(max===1){
+   let i=0;
+   while(i<Math.min(a.length,b.length)&&a[i]===b[i])i++;
+   const match=a.length===b.length?(a.slice(i+1)===b.slice(i+1)||a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)):a.slice(i+Number(a.length>b.length))===b.slice(i+Number(b.length>a.length));
+   return match?(len<4?.68:.82):0;
+ }
+ let prev=Array.from({length:b.length+1},(_,i)=>i),prev2=null;
+ for(let i=1;i<=a.length;i++){
+   const row=[i];let min=i;
+   for(let j=1;j<=b.length;j++){
+     const swap=i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?prev2[j-2]+1:Infinity;
+     row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1),swap);
+     min=Math.min(min,row[j]);
+   }
+   if(min>max)return 0;
+   prev2=prev;prev=row;
+ }
+ return prev[b.length]<=max?(prev[b.length]===1?(len<4?.68:.82):.69):0;
+}
+const bcVariants=[/\b(remix|refix|bootleg|mashup)\b/,/\b(live|ao vivo|concert)\b/,/\b(cover|tribute|originally performed|rendition)\b/,/\b(karaoke|backing track)\b/,/\b(instrumental|no vocals)\b/,/\b(sped up|speed up|nightcore|acelerad[ao]|speed version)\b/,/\b(slowed|slow version|slowed down|reverb)\b/,/\b(acoustic|acustic[ao]|unplugged)\b/,/\b(8d|bass boosted|extended mix|radio edit|tiktok version)\b/];
+function bcVersionScore(q,title,artist,item,baseScore){
+ const official=/\b(official (music )?(video|audio|visualizer)|video oficial|audio oficial)\b/;
+ const bare=s=>s.replace(official," ").replace(/\b(lyrics|lyric video|visualizer|hd|4k|explicit)\b/g," ").replace(/\s+/g," ").trim();
+ const stripped=bare(title),query=bare(q);
+ let bias=0;
+ if(query&&stripped&&(stripped===query||query===stripped+" "+artist||query===artist+" "+stripped)){
+    if(title!==stripped&&query!==title)bias+=13;
+    if(item.kind==="song")bias+=4;
+ }
+ if(official.test(title)||item.isOfficial===true||item.verified===true)bias+=5;
+ if(title!==q)for(const re of bcVariants){
+   const want=re.test(q),has=re.test(title);
+   if(has)bias+=want?21:-29;
+   else if(want)bias-=11;
+ }
+ if(/\b(cover band|karaoke|tribute band|tribute to|covers)\b/.test(artist)&&!/\b(cover|covers|tribute|karaoke)\b/.test(q))bias-=28;
+ if(item.unavailable)bias-=60;
+ const compact=query.replaceAll(" ",""),short=stripped.replaceAll(" ",""),name=artist.replaceAll(" ","");
+ if(short&&compact.length>=5&&stripped!==query&&(compact===short||name&&(compact===name+short||compact===short+name)))bias+=Math.max(0,98-bias-(baseScore||0));
+ return bias;
+}

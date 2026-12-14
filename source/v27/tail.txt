@@ -1,0 +1,25 @@
+function repack(){
+ const all=[];
+ function walk(o,p=''){for(const [name,v] of Object.entries(o.files)){if(v.files)walk(v,p+name+'/');else if('offset' in v&&!v.unpacked)all.push({v,path:p+name});}}
+ walk(h);all.sort((a,b)=>Number(a.v.offset)-Number(b.v.offset));
+ const chunks=[]; let size=0;
+ for(const {v,path} of all){
+   const data=edits.get(v)||original(v);
+   if(edits.has(v)){ assert(data.length<v.integrity.blockSize);v.size=data.length;v.integrity.hash=hash(data);v.integrity.blocks=[v.integrity.hash]; }
+   assert.equal(data.length,v.size);
+   if(v.integrity)assert.equal(hash(data),v.integrity.hash,path);
+   v.offset=String(size);chunks.push(data);size+=v.size;
+ }
+ const json=Buffer.from(JSON.stringify(h)),head=Buffer.alloc(16+Math.ceil(json.length/4)*4);
+ [4,head.length-8,head.length-12,json.length].forEach((x,i)=>head.writeUInt32LE(x,i*4));json.copy(head,16);
+ const result=Buffer.concat([head,...chunks]);fs.writeFileSync('v27/updated.asar',result);
+ console.log('validated',all.length,'changed',edits.size,'hash',hash(result));
+}
+(async()=>{await prepare();repack()})().catch(err=>{console.error(err);process.exitCode=1});
+
+
+
+
+
+
+

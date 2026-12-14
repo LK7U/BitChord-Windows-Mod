@@ -1,0 +1,8 @@
+if(name.includes('/'))one("BitChord v2.7.4","BitChord v2.7.5");
+else{
+sub(':host([data-bc-alt]) .lyrics-container { --lyplus-text-secondary:',':host([data-bc-alt]) .lyrics-line.active .lyrics-translation-container','');
+one('.lyrics-translation-container {animation:bcAppear', '.lyrics-line:not(.far-line) .lyrics-translation-container {animation:bcAppear');
+one('text-wrap:pretty; padding-top:.22em;', 'text-wrap:wrap; padding-top:.22em;');
+one('set currentTime(t) {','set currentTime(t) {if(this.bcTranslations?.size&&!this.noBlur){const now=performance.now(),dt=now-(this.bcLastFrame||0);this.bcLastFrame=now;if(dt>0&&dt<160){this.bcSlow=Math.max(0,Math.min(24,(this.bcSlow||0)+(dt>28?4:-1)));if(this.bcSlow>=20&&!this.hasAttribute("data-bc-light")){this.setAttribute("data-bc-light","");this.bcStable=0}if(this.hasAttribute("data-bc-light")){this.bcStable=dt<24?this.bcStable+1:0;if(this.bcStable>=240)this.removeAttribute("data-bc-light")}}}');
+one('.bc-back {display:block;',':host([data-bc-light][data-bc-alt]) .lyrics-container.blur-inactive-enabled:not(.user-scrolling) .lyrics-line:not(.active):not(.pre-active):not(.lyrics-gap):not(.far-line):not(:hover):not(.played){filter:blur(1px)!important} :host([data-bc-light][data-bc-alt]) .lyrics-line{transition-property:opacity,transform!important} :host([data-bc-alt]) .lyrics-line.far-line .lyrics-line-container{transition:none!important;transform:none!important} .bc-back {display:block;');
+}

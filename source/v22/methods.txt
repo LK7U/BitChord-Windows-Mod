@@ -1,0 +1,57 @@
+bcSetNotice(state) {
+ this.bcPtState=state;
+ if(state==='off'||state==='same'||state==='error')this.toggleAttribute?.('data-bc-pt',false);
+ this.dispatchEvent(new CustomEvent('bc-pt-change'));
+}
+bcReplaceTranslations(next){
+ const old=this.bcTranslations;
+ this.bcTranslations=next;
+ this.toggleAttribute?.('data-bc-pt',!!this.showTranslation && [...next].some(([a,b])=>a!==b));
+ this.requestUpdate('bcTranslations',old);
+}
+bcStopTranslation(){
+ this.bcPtJob?.abort();
+ this.bcPtJob=null;
+}
+bcResetAlternates(){
+ this.bcStopTranslation();
+ this.bcRomanJob=null;
+ this.bcReplaceTranslations(new Map());
+ this.bcSetNotice('off');
+}
+async toggleTranslation(){
+ this.showTranslation=!this.showTranslation;
+ bcPtEnabled=this.showTranslation;
+ if(!this.showTranslation) {
+   this.bcStopTranslation();
+   this.bcSetNotice('off');
+   return;
+ }
+ await this.applyTranslation();
+}
+async applyTranslation(){
+ if(!this.showTranslation || this.noAutoAlternates)return;
+ this.bcStopTranslation();
+ if(!this.lyrics?.length){this.bcSetNotice(this.isLoading?'loading':'error');return}
+ const job=new AbortController();
+ this.bcPtJob=job;
+ const valid=()=>this.bcPtJob===job && !job.signal.aborted && this.showTranslation && this.isConnected;
+ this.bcSetNotice('loading');
+ try{
+   const keys=this.lyrics.map(bcPtKey);
+   const embedded=new Map();
+   this.lyrics.forEach((line,index)=>{
+     if(line.bcPtNative && keys[index] && bcPtLine(line.bcPtNative)!==keys[index]) embedded.set(keys[index],bcPtLine(line.bcPtNative));
+   });
+   if(embedded.size)this.bcReplaceTranslations(new Map(embedded));
+   const state=await bcPtTranslate(keys.filter(k=>!embedded.has(k)),job.signal,values=>{
+     if(valid())this.bcReplaceTranslations(new Map([...embedded,...values]));
+   });
+   if(!valid())return;
+   this.bcSetNotice(embedded.size&&state==='same'?'done':state);
+   await this.updateComplete;
+   if(valid() && !this.isUserScrolling && this.activeLineIndices.length) this._handleActiveLineScroll(true);
+ }catch(err){
+   if(valid())this.bcSetNotice('error');
+ }finally{if(this.bcPtJob===job)this.bcPtJob=null}
+}

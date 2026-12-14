@@ -1,0 +1,13 @@
+function BcTools({element}){
+ const info=d(e=>e.nowPlaying),id=info?.videoId;
+ Z.useSyncExternalStore(bc26.watch,bc26.get);
+ const [show,toggle]=Z.useState(false),[note,tell]=Z.useState(""),[busy,lock]=Z.useState(false);
+ const el=$.jsx,ms=bc26.offset(id);
+ const button=(children,onClick,title,disabled=false)=>el("button",{type:"button",title,"aria-label":title,className:"rounded-pill bg-quaternary px-3 py-1 type-callout text-primary",disabled,onClick,children});
+ async function exportClip(){lock(true);tell("Recording up to 15 seconds…");try{await clip(element,info,u());tell("MP4 export ready.")}catch(e){tell(e.message)}finally{lock(false)}}
+ return $.jsxs("div",{style:{textAlign:"center",fontSize:13,padding:"3px 0",flexShrink:0},children:[
+ button(show?"Done":"Timing & video",()=>toggle(!show),"Lyric timing and video"),
+ show&&$.jsxs("div",{style:{display:"flex",gap:6,alignItems:"center",justifyContent:"center",flexWrap:"wrap",paddingTop:6},children:[
+ button("−",()=>bc26.shift(id,ms-100),"Minus 100 ms",ms<=-10000),el("span",{title:"Saved for this song",children:ms+" ms"}),button("+",()=>bc26.shift(id,ms+100),"Plus 100 ms",ms>=10000),button("Reset",()=>bc26.shift(id,0),"Reset song timing"),button("Export MP4",exportClip,"Record the next 15 seconds with audio",busy)]}),
+ (busy||show)&&note&&el("div",{role:"status",children:note})]})
+}

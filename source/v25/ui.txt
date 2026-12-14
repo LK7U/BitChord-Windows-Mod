@@ -1,0 +1,46 @@
+function BcLanguage(){
+ const lang=Y.useSyncExternalStore(bc25.watch,bc25.get);
+ const [open,show]=Y.useState(false),[message,tell]=Y.useState("");
+ const [query,search]=Y.useState("");
+ const ref=Y.useRef(null),box=Y.useRef(null);
+ const el=Q.jsx,list=bc25.languages;
+ const filter=s=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").trim();
+ const term=filter(query);
+ const rows=list.filter(([code,name])=>!term||filter(name+" "+code+(code==="pt"?" português brasil brazil pt-br":"")).includes(term));
+ const close=()=>{ref.current?.close();show(false)};
+ Y.useLayoutEffect(()=>{
+   if(!open||!ref.current)return;
+   const modal=ref.current;modal.showModal();box.current?.focus();
+   modal.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
+   return ()=>modal.close();
+ },[open]);
+ const save=code=>{
+   const ok=bc25.choose(code);tell(ok?"":"This language could only be set for the current session.");close();
+ };
+ const title="Translation language";
+ const keywords=["lyrics","language","translation","translate","romanization","portuguese","cache","language picker",bc25.name(lang)];
+ if(!je(title,keywords))return null;
+ return Q.jsxs(Q.Fragment,{children:[
+   el(N,{icon:ge,title,value:bc25.name(lang),keywords,detail:message||"Choose the language for translated lyrics. The app stays in English.",onClick:()=>{search("");show(true)}}),
+   open&&Q.jsxs("dialog",{ref,"aria-label":title,onCancel:e=>{e.preventDefault();close()},onClick:e=>{if(e.target===ref.current){const r=ref.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}},
+    className:"bc25-dialog rounded-[14px] bg-page text-primary shadow-glass",style:{padding:0,margin:"auto",border:0,width:"min(460px,calc(100vw - 32px))",maxHeight:"calc(100vh - 52px)",overflow:"hidden",backgroundColor:"var(--pageBG, #1c1c1e)",color:"inherit"},
+    onKeyDown:e=>{e.stopPropagation();if(e.key==="Enter"&&e.target===box.current&&rows.length===1)save(rows[0][0])},
+    children:[
+     el("style",{children:".bc25-dialog::backdrop{background:rgba(0,0,0,.48)}.bc25-option:hover,.bc25-option:focus-visible{background:var(--systemQuaternary,rgba(128,128,128,.18))}"}),
+     Q.jsxs("div",{style:{display:"flex",flexDirection:"column",height:"min(620px,calc(100vh - 54px))",padding:"16px 18px",gap:12},children:[
+      Q.jsxs("div",{className:"flex items-center justify-between",children:[
+       el("h2",{className:"type-title-1-emphasized",children:title}),
+       el("button",{type:"button",className:D.inlineButton,onClick:close,children:"Done"})
+      ]}),
+      el("input",{type:"search",ref:box,"aria-label":"Search languages",placeholder:"Search languages",value:query,autoComplete:"off",onChange:e=>search(e.currentTarget.value),className:"rounded-[10px] bg-quaternary text-primary type-callout",style:{padding:"10px 12px",width:"100%",flexShrink:0}}),
+      el("div",{style:{overflowY:"auto",minHeight:0,flex:1,overscrollBehavior:"contain"},children:rows.length?rows.map(([code,name])=>Q.jsxs("button",{type:"button",className:"bc25-option flex items-center justify-between type-callout","aria-pressed":code===lang,onClick:()=>save(code),style:{width:"100%",fontWeight:code===lang?600:400,borderRadius:8,textAlign:"left",padding:"10px 12px"},children:[name,code===lang&&el("span",{className:"text-key","aria-hidden":true,children:"✓"})]},code)):el("p",{className:"text-secondary type-callout",style:{padding:12},children:"No languages found."})}),
+      el("p",{className:"type-callout text-secondary",style:{fontSize:12,lineHeight:1.42},children:"Translation and romanization send lyric text to Google on request. Results are cached on this device."}),
+      el(BcClearCache,{})
+     ]})
+    ]})
+ ]});
+}
+function BcClearCache(){
+ const [status,update]=Y.useState("");
+ return Q.jsx("button",{type:"button",className:"type-callout text-key",style:{alignSelf:"flex-start",paddingBlock:3},disabled:status==="Clearing…",onClick:async()=>{update("Clearing…");update(await bc25.clear()?"Translation cache cleared.":"Could not clear the cache. Try again.")},children:status||"Clear translation cache"});
+}

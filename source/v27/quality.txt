@@ -1,0 +1,20 @@
+let bcUpgradeTimer;
+function bcScheduleUpgrade(meta){
+ clearTimeout(bcUpgradeTimer);
+ if(!bc27.get().upgrade||!g||meta.stream?.mode==="file")return;
+ const engine=g[_].engine,token=P;
+ let tries=0,chosen;
+ const check=()=>{
+  const st=I.getState();
+  if(!bc27.get().upgrade||token!==P||st.nowPlaying?.videoId!==meta.videoId||engine!==g?.[_]?.engine||bc24.get().quality!=="highest")return;
+  try{
+   const current=engine.bcActual?.();
+   if(chosen!=null&&current?.id===chosen){
+    I.setState({nowPlaying:{...st.nowPlaying,stream:{...st.nowPlaying.stream,...current}}});return;
+   }
+   if(st.status==="playing"&&!st.mixing&&chosen==null)chosen=engine.bcHigher?.()
+  }catch{}
+  if(++tries<4)bcUpgradeTimer=setTimeout(check,chosen!=null?1200:9000)
+ };
+ bcUpgradeTimer=setTimeout(check,5000)
+}

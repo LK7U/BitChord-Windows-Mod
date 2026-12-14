@@ -1,0 +1,13 @@
+async function transform(opts){
+const ctrl=new AbortController(), signal=opts.signal;
+stopped(signal);
+let timer,partial=new Map(), cancel;
+const deadline=new Promise((resolve,reject)=>{
+cancel=()=>{reject(new DOMException("Cancelled","AbortError"));ctrl.abort()};
+signal.addEventListener('abort',cancel,{once:true});
+timer=setTimeout(()=>{resolve({map:partial,state:partial.size?"partial":"error"});ctrl.abort()},24000)
+});
+try{return await Promise.race([deadline,translateAll({...opts,signal:ctrl.signal,progress(map){
+if(!ctrl.signal.aborted&&map.size>partial.size){partial=map;opts.progress?.(map)}
+}})])}finally{clearTimeout(timer);signal.removeEventListener("abort",cancel);ctrl.abort()}
+}

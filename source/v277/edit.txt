@@ -1,0 +1,4 @@
+if(name.includes('/'))one("BitChord v2.7.6","BitChord v2.7.7");
+else{
+one(':host([data-bc-alt]) .lyrics-container .lyrics-line.active:not(.lyrics-gap){filter:none!important;opacity:1!important;transition-property:transform!important}',':host .lyrics-container .lyrics-line.active:not(.lyrics-gap){filter:none!important;opacity:1!important;transition-property:transform!important}');
+}

@@ -1,0 +1,4 @@
+willUpdate(t){if(t.has("lyrics")){this._invalidateCaches();this.cachedLineData=null;this._updateCachedIsUnsynced()}}
+updated(t){
+this.bcRows=Array.from(this.shadowRoot.querySelectorAll('[id^="lyrics-line-"].lyrics-line'));
+this.bcTick(true);

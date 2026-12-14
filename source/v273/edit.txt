@@ -1,0 +1,7 @@
+if(name.includes('/')){
+one('BitChord v2.7.2','BitChord v2.7.3');
+if(name==='out/main.cjs')one('if(process.platform==="win32")import_electron5.app.commandLine.appendSwitch("disable-direct-composition");','import_electron5.app.commandLine.appendSwitch("disable-renderer-backgrounding");');
+}else{
+one('$.jsx(BcTools, { element: p }, r)','$.jsx(BcTools, { element: p }, "tools:"+r)');
+one('                  onElement: m,\n                },\n                r,','                  onElement: m,\n                },\n                "lyrics:"+r,');
+}

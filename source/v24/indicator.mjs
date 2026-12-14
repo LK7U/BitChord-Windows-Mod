@@ -1,0 +1,12 @@
+import fs from "node:fs";import assert from 'node:assert/strict';
+const buf=fs.readFileSync(process.env.LOCALAPPDATA+'/Programs/BitChord/resources/app.asar');
+const file=JSON.parse(buf.subarray(16,16+buf.readUInt32LE(12))).files.renderer.files.assets.files['FullScreenPlayer-dsYGLR8J.js'];
+const start=8+buf.readUInt32LE(4)+Number(file.offset),src=buf.toString('utf8',start,start+file.size);
+const state={nowPlaying:{stream:null}},prefs={indicator:true};
+const view=Function('bc24','V','H','h',src.slice(src.indexOf('function $e()'),src.indexOf('function tt({ videoId: e })'))+';return $e')({get:()=>prefs},{useSyncExternalStore:(w,g)=>g()},{jsx:(t,p)=>p},fn=>fn(state));
+assert.equal(view(),null);
+state.nowPlaying.stream={codec:"Opus",bitrateKbps:160,mode:'SABR',sampleRateHz:48000,channels:2,client:'TEST'};
+assert.equal(view().children,"Opus · 160 kbps");assert(view().title.includes("48 kHz"));
+state.nowPlaying.stream={codec:"AAC",bitrateKbps:129,estimated:true,mode:"file",client:"LOCAL"};
+assert.equal(view().children,"AAC · ~129 kbps · File");prefs.indicator=false;assert.equal(view(),null);
+console.log("PASS installed player indicator, source not loaded, stream, approximate file rate, hide");

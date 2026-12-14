@@ -1,0 +1,16 @@
+const {bc27}=await import('/assets/bc27.js');
+   const playbackLink=await until(()=>document.querySelector('a[href*="category=playback"]'),'playback link');
+   playbackLink.click();
+   const chooser=await until(()=>document.querySelector('[aria-label="Audio output"]'),'Output selector');
+   for(const title of ['Spatial audio','Automatic quality upgrade','Gapless playback','Smart Shuffle','Prefer music-only versions'])check(document.body.innerText.includes(title),title);
+   check(!bc27.get().spatial,'Default spatial');
+   bc27.set({spatial:true,width:70,phones:true});
+   await until(()=>document.querySelector('[aria-label="Stereo width"]'),'width');
+   const ctx=new OfflineAudioContext(2,48000,48000);
+   const sine=ctx.createOscillator(),merge=ctx.createChannelMerger(2);sine.connect(merge,0,0);
+   bc27.spatial(ctx,merge,ctx.destination);sine.start();const rendered=await ctx.startRendering();
+   const amps=[0,1].map(c=>rendered.getChannelData(c).reduce((max,x)=>Math.max(max,Math.abs(x)),0));
+   check(amps[0]>.55&&amps[0]<1&&amps[1]>.01&&amps[1]<amps[0],'spatial levels '+amps);
+   bc27.set({spatial:false,phones:false});
+   console.log('CHECK audio output controls, spatial L/R '+amps);
+   

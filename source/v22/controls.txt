@@ -1,0 +1,33 @@
+function bcTranslationNotice({element}){
+ const [state,set]=Z.useState('off');
+ Z.useEffect(()=>{
+   const sync=()=>set(element?.bcPtState || 'off');
+   sync();
+   element?.addEventListener('bc-pt-change',sync);
+   return ()=>element?.removeEventListener('bc-pt-change',sync);
+ },[element]);
+ if(!element||!element.showTranslation||state==='done'||state==='off')return null;
+ const messages={loading:'Traduzindo para português (Brasil)…',error:'Não foi possível traduzir a letra.',partial:'Alguns versos ficaram sem tradução.',limited:'O serviço de tradução está temporariamente indisponível.',same:'Não há trechos diferentes para mostrar em português.'};
+ return (0,$.jsxs)('div',{role:'status','aria-live':'polite',lang:'pt-BR',
+   style:{display:'flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:'4px 10px',padding:'6px 12px',fontSize:'13px',lineHeight:'18px',textAlign:'center',flexShrink:0},
+   children:[(0,$.jsx)('span',{children:messages[state]}),
+   ['error','partial','limited'].includes(state)&&(0,$.jsx)('button',{type:'button',style:{fontWeight:600,textDecoration:'underline'},onClick:()=>element.applyTranslation(),children:'Tentar novamente'})]});
+}
+function dn({element:e,which:t,label:n,icon:r}){
+ const [pressed,setPressed]=Z.useState(false);
+ const translating=t==='translation';
+ const sync=()=>setPressed(!!(translating?e?.showTranslation:e?.showRomanization));
+ Z.useEffect(()=>{
+   sync();
+   e?.addEventListener('bc-pt-change',sync);
+   return ()=>e?.removeEventListener('bc-pt-change',sync);
+ },[e,t]);
+ const label=translating?(pressed?'Ocultar tradução em português (Brasil)':'Traduzir para português (Brasil)'):n;
+ return (0,$.jsx)('button',{
+   type:'button',title:label,
+   className:'grid size-[34px] place-items-center rounded-full bg-white/18 text-white/78 transition-colors duration-200 hover:bg-white/24 aria-pressed:bg-white/34 aria-pressed:text-white disabled:text-white/42',
+   'aria-label':label,'aria-pressed':pressed,disabled:!e,
+   onClick:()=>{if(!e)return; if(translating)void e.toggleTranslation(); else void e.toggleRomanization(); sync()},
+   children:r
+ });
+}

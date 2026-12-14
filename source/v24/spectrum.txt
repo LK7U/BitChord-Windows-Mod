@@ -1,0 +1,16 @@
+async function measure(hz,eq,normalize,db){
+ bc24.set({eq,normalize,bands:bc24.presets.Bass});
+ const ctx=new OfflineAudioContext(1,rate,rate);
+ const fader=ctx.createGain(),master=ctx.createGain(),audio={},sine=ctx.createOscillator();
+ sine.frequency.value=hz;fader.gain.value=.05;
+ sine.connect(fader).connect(master).connect(ctx.destination);
+ bc24.level(audio,db);
+ bc24.attach(ctx,master,[{fader,audio}]);
+ sine.start();
+ const samples=(await ctx.startRendering()).getChannelData(0).slice(rate/2);
+ return Math.sqrt(samples.reduce((a,b)=>a+b*b,0)/samples.length);
+}
+const flat=await measure(40,false,false,0),bass=await measure(40,true,false,0),mid=await measure(1000,true,false,0),quiet=await measure(1000,false,true,6);
+const ratio=20*Math.log10(bass/mid),trim=20*Math.log10(quiet/flat);
+if(!(Math.abs(flat-.035355)<.0001&&ratio>3&&ratio<7&&Math.abs(trim+6)<.4))throw Error([flat,ratio,trim].join(','));
+const proof=' EQ bass vs mid '+ratio.toFixed(2)+' dB, leveling '+trim.toFixed(2)+' dB. ';

@@ -1,0 +1,26 @@
+set currentTime(t){if(!Number.isFinite(t)||t===this._currentTime)return;const jump=Math.abs(t-this._currentTime)>1500;this._currentTime=t;this.bcTick(jump)}
+bcTick(force=false){
+const box=this.lyricsContainer,rows=this.bcRows,time=this.currentTime;
+if(!box||!rows?.length||!this.lyrics?.length||this.cachedIsUnsynced||this.isLoading)return;
+const indices=this.findActiveLineIndices(time),gap=indices.length?null:this.findInstrumentalGapAt(time)?.insertBeforeIndex;
+if(force||indices!==this.activeLineIndices||this.bcGap!==gap){
+this.activeLineIndices=indices;this.bcGap=gap;
+const active=new Set(indices);
+for(let i=0;i<rows.length;i++){
+const row=rows[i],on=active.has(i);
+row.classList.toggle('active',on);
+if(on)row.setAttribute('aria-current','true');else if(row.hasAttribute('aria-current'))row.removeAttribute('aria-current');
+row.classList.toggle('bc-past',!!this.hidePlayedLines&&!on&&this.lyrics[i]?.timestamp<time);
+}
+this.bcGapEl?.classList.remove("active");
+this.bcGapEl=gap==null?null:this.shadowRoot.getElementById("gap-"+gap);
+this.bcGapEl?.classList.add("active");
+const row=rows[indices[0]]||this.bcGapEl;
+if(row&&!this.isUserScrolling&&this.autoScroll!==false){
+const top=box.scrollTop+row.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.36;
+if(Math.abs(box.scrollTop-top)>1)box.scrollTo({top,behavior:force||this.shouldReduceMotion?"instant":"smooth"})
+}
+this.bcWords=indices.flatMap(i=>Array.from(rows[i]?.querySelectorAll('.bc-word')||[]));
+}
+for(const word of this.bcWords||[])word.classList.toggle('bc-future',time<Number(word.dataset.at))
+}

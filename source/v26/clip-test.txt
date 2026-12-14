@@ -1,0 +1,16 @@
+const {clip,bc26}=await import('/assets/bc26.js');
+   check(document.body.innerText.includes("Lyric size"),"missing display settings");
+   const {bc24}=await import('/assets/bc24.js');
+   check(bc24.get().bands.length===7,"EQ band migration");
+   bc26.shift("one",200);check(bc26.offset("one")===200&&bc26.offset("two")===0,"timing");
+   const audio=new Audio(),rate=48000,buf=new ArrayBuffer(44+rate*4),v=new DataView(buf);
+   const str=(n,s)=>[...s].forEach((x,i)=>v.setUint8(n+i,x.charCodeAt(0)));
+   str(0,"RIFF");v.setUint32(4,buf.byteLength-8,true);str(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,rate*4,true);
+   for(let i=0;i<rate*2;i++)v.setInt16(44+i*2,2400*Math.sin(i*.05),true);
+   audio.src=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));audio.muted=true;
+   let output;const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){output=this.href};
+   await audio.play();await clip(el,{title:"Test",artist:"Test"},audio);HTMLAnchorElement.prototype.click=click;
+   const blob=await (await fetch(output)).blob();const data=new Uint8Array(await blob.arrayBuffer());const bytes=new TextDecoder("latin1").decode(data);
+   check(bytes.includes("ftyp")&&bytes.includes("soun")&&bytes.includes("vide"),"MP4 tracks "+data.length);
+   console.log("CHECK MP4 verified, picture and sound "+data.length);
+   

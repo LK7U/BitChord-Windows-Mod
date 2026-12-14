@@ -1,0 +1,17 @@
+function toMap(slots,values){
+ const merged=new Map(),map=new Map();
+ slots.forEach((slot,i)=>{
+   const groups=merged.get(slot.line)||{};
+   const group=groups[slot.type]||{words:[],changed:false};
+   const value=values[i]||slot.text;
+   group.words.push(value);
+   if(!same(slot.text,value))group.changed=true;
+   groups[slot.type]=group;merged.set(slot.line,groups);
+ });
+ for(const [line,parts] of merged){
+   const entry={};
+   for(const [name,group] of Object.entries(parts))if(group.changed)entry[name]=group.words.join(" ");
+   if(Object.keys(entry).length)map.set(line,entry)
+ }
+ return map
+}

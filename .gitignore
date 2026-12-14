@@ -1,0 +1,30 @@
+# Local profiles, test runs and build output
+**/mock-*/
+**/BitChord Backups/
+**/node_modules/
+*.asar
+*.zip
+*.exe
+*.log
+*.bak
+*.db
+*.sqlite*
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+**/bc-lyrics-v25/models/
+**/bc-lyrics-v25/*.tgz
+**/bc-lyrics-v25/*.wasm
+**/bitchord-profile.json
+**/User Data/
+**/Local Storage/
+**/Session Storage/
+**/Cookies
+**/Network/
+**/Cache/
+**/GPUCache/
+**/IndexedDB/
+**/Crashpad/

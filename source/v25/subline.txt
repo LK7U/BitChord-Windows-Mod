@@ -1,0 +1,3 @@
+bcAlt=this.showTranslation||this.showRomanization?this.bcTranslations?.get(t):null,
+ bcValue=[bcAlt?.lead,bcAlt?.back].filter(Boolean).join(" · "),
+ ee=bcValue?L`<div class="lyrics-translation-container" lang="${this.showRomanization?"und-Latn":bc25.get()}" dir="auto">${bcAlt.lead||""}${bcAlt.back?L`<span class="bc-back" dir="auto">(${bcAlt.back})</span>`:""}</div>`:"",
